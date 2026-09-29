@@ -1,9 +1,10 @@
+
 import { useEffect, useState } from "react";
 import { useNavigate } from "react-router-dom";
+import API_BASE_URL from "../api";
 import "../App.css";
 
 function Profile() {
-
   const navigate = useNavigate();
 
   const [formData, setFormData] = useState({
@@ -13,7 +14,7 @@ function Profile() {
     graduation_year: "",
     technical_skills: "",
     projects: "",
-    target_job_role: ""
+    target_job_role: "",
   });
 
   const [message, setMessage] = useState("");
@@ -21,7 +22,6 @@ function Profile() {
 
   // Load logged-in student
   useEffect(() => {
-
     const savedUser = localStorage.getItem("user");
 
     if (!savedUser) {
@@ -29,108 +29,113 @@ function Profile() {
       return;
     }
 
-    const user = JSON.parse(savedUser);
+    try {
+      const user = JSON.parse(savedUser);
 
-    setFormData({
-      full_name: user.full_name || "",
-      email: user.email || "",
-      branch: user.branch || "",
-      graduation_year: user.graduation_year || "",
-      technical_skills: user.technical_skills || "",
-      projects: user.projects || "",
-      target_job_role: user.target_job_role || ""
-    });
+      if (!user?.email) {
+        navigate("/login");
+        return;
+      }
 
+      setFormData({
+        full_name: user.full_name || "",
+        email: user.email || "",
+        branch: user.branch || "",
+        graduation_year: user.graduation_year || "",
+        technical_skills: user.technical_skills || "",
+        projects: user.projects || "",
+        target_job_role: user.target_job_role || "",
+      });
+    } catch (error) {
+      console.error("Error loading user:", error);
+      localStorage.removeItem("user");
+      navigate("/login");
+    }
   }, [navigate]);
 
-
   const handleChange = (e) => {
-
     const { name, value } = e.target;
 
-    setFormData({
-      ...formData,
-      [name]: value
-    });
-
+    setFormData((prev) => ({
+      ...prev,
+      [name]: value,
+    }));
   };
 
-
   const handleSubmit = async (e) => {
-
     e.preventDefault();
 
     setLoading(true);
     setMessage("");
 
     try {
-
       const response = await fetch(
-        `http://localhost:8080/api/students/profile/${encodeURIComponent(formData.email)}`,
+        `${API_BASE_URL}/api/students/profile/${encodeURIComponent(
+          formData.email
+        )}`,
         {
           method: "PUT",
           headers: {
-            "Content-Type": "application/json"
+            "Content-Type": "application/json",
           },
-          body: JSON.stringify(formData)
+          body: JSON.stringify(formData),
         }
       );
 
-      const data = await response.json();
+      const data = await response.json().catch(() => ({}));
+
+      if (!response.ok) {
+        setMessage(
+          data.message ||
+            data.error ||
+            "Failed to save profile."
+        );
+        return;
+      }
 
       if (data.status === "success") {
-
-        // Update localStorage
-        localStorage.setItem(
-          "user",
-          JSON.stringify(data.user)
-        );
+        // Update localStorage with the updated user details
+        if (data.user) {
+          localStorage.setItem(
+            "user",
+            JSON.stringify(data.user)
+          );
+        } else {
+          // Fallback if the backend does not return a user object
+          localStorage.setItem(
+            "user",
+            JSON.stringify(formData)
+          );
+        }
 
         setMessage("Profile saved successfully! 🎉");
-
       } else {
-
         setMessage(
           data.message || "Failed to save profile."
         );
-
       }
-
     } catch (error) {
-
       console.error("Profile error:", error);
 
       setMessage(
-        "Unable to connect to the backend."
+        "Unable to connect to the backend. Please try again."
       );
-
     } finally {
-
       setLoading(false);
-
     }
-
   };
 
-
   return (
-
     <div className="profile-page">
-
       <div className="profile-card">
-
         <h1>My Profile 👤</h1>
 
         <p className="profile-subtitle">
           Tell us about yourself to personalize your placement journey.
         </p>
 
-
         <form onSubmit={handleSubmit}>
-
-
           <div className="form-group">
-
             <label>Full Name</label>
 
             <input
@@ -141,12 +146,9 @@ function Profile() {
               onChange={handleChange}
               required
             />
-
           </div>
 
-
           <div className="form-group">
-
             <label>Email</label>
 
             <input
@@ -157,12 +159,9 @@ function Profile() {
               onChange={handleChange}
               disabled
             />
-
           </div>
 
-
           <div className="form-group">
-
             <label>Branch</label>
 
             <select
@@ -171,7 +170,6 @@ function Profile() {
               onChange={handleChange}
               required
             >
-
               <option value="">
                 Select your branch
               </option>
@@ -199,14 +197,10 @@ function Profile() {
               <option value="civil">
                 Civil Engineering
               </option>
-
             </select>
-
           </div>
 
-
           <div className="form-group">
-
             <label>Graduation Year</label>
 
             <select
@@ -215,7 +209,6 @@ function Profile() {
               onChange={handleChange}
               required
             >
-
               <option value="">
                 Select graduation year
               </option>
@@ -224,14 +217,10 @@ function Profile() {
               <option value="2027">2027</option>
               <option value="2028">2028</option>
               <option value="2029">2029</option>
-
             </select>
-
           </div>
 
-
           <div className="form-group">
-
             <label>Technical Skills</label>
 
             <textarea
@@ -240,13 +229,10 @@ function Profile() {
               rows="4"
               value={formData.technical_skills}
               onChange={handleChange}
-            ></textarea>
-
+            />
           </div>
 
-
           <div className="form-group">
-
             <label>Projects</label>
 
             <textarea
@@ -255,13 +241,10 @@ function Profile() {
               rows="4"
               value={formData.projects}
               onChange={handleChange}
-            ></textarea>
-
+            />
           </div>
 
-
           <div className="form-group">
-
             <label>Target Job Role</label>
 
             <select
@@ -269,7 +252,6 @@ function Profile() {
               value={formData.target_job_role}
               onChange={handleChange}
             >
-
               <option value="">
                 Select your target role
               </option>
@@ -297,41 +279,28 @@ function Profile() {
               <option value="ai-ml">
                 AI / ML Engineer
               </option>
-
             </select>
-
           </div>
-
 
           <button
             className="profile-button"
             type="submit"
             disabled={loading}
           >
-
             {loading
               ? "Saving..."
               : "Save Profile 💾"}
-
           </button>
 
-
           {message && (
-
-            <p className="upload-message">
+            <p className="upload-message" role="status">
               {message}
             </p>
-
           )}
-
         </form>
-
       </div>
-
     </div>
-
   );
-
 }
 
 export default Profile;

@@ -2,6 +2,7 @@
 import { useEffect, useState } from "react";
 import { useNavigate } from "react-router-dom";
 import "../App.css";
+import API_BASE_URL from "../api";
 
 // Initial skill values
 const INITIAL_SKILLS = {
@@ -92,12 +93,11 @@ function Skills() {
     }
 
     setUser(loggedInUser);
-
     fetch(
-      `http://localhost:8080/api/skills/${encodeURIComponent(
-        loggedInUser.email
-      )}`
-    )
+  `${API_BASE_URL}/api/skills/${encodeURIComponent(
+    loggedInUser.email
+  )}`
+)
       .then((response) => {
         if (!response.ok) {
           throw new Error("Failed to fetch skills");
@@ -185,16 +185,16 @@ function Skills() {
     };
 
     try {
-      const response = await fetch(
-        "http://localhost:8080/api/skills",
-        {
-          method: "POST",
-          headers: {
-            "Content-Type": "application/json",
-          },
-          body: JSON.stringify(payload),
-        }
-      );
+        const response = await fetch(
+  `${API_BASE_URL}/api/skills`,
+  {
+    method: "POST",
+    headers: {
+      "Content-Type": "application/json",
+    },
+    body: JSON.stringify(payload),
+  }
+);
 
       if (!response.ok) {
         throw new Error("Failed to save skills");

@@ -1,9 +1,8 @@
-
 import { useEffect, useMemo, useState } from "react";
 import { useNavigate } from "react-router-dom";
+import API_BASE_URL from "../api";
 import "../App.css";
-
-const API = "http://localhost:8080/api";
+const API = `${API_BASE_URL}/api`;
 
 function safeNumber(value) {
   const number = Number(value);

@@ -1,6 +1,7 @@
 
 import { useState } from "react";
 import { useNavigate } from "react-router-dom";
+import API_BASE_URL from "../api";
 import "../App.css";
 
 function Assessment() {
@@ -89,8 +90,9 @@ function Assessment() {
         return;
       }
 
+      // Save assessment score to deployed backend
       const response = await fetch(
-        "http://localhost:8080/api/assessment",
+        `${API_BASE_URL}/api/assessment`,
         {
           method: "POST",
           headers: {
@@ -125,7 +127,9 @@ function Assessment() {
         setCompleted(true);
         setMessage("Assessment completed successfully! 🎉");
       } else {
-        setMessage("Failed to save assessment score. Please try again.");
+        setMessage(
+          "Failed to save assessment score. Please try again."
+        );
       }
     } catch (error) {
       console.error("Assessment save error:", error);

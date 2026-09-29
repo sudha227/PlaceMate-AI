@@ -1,5 +1,6 @@
 import { useEffect, useState } from "react";
 import "../App.css";
+import API_BASE_URL from "../api";
 
 function Projects() {
   const [projects, setProjects] = useState([]);
@@ -50,9 +51,7 @@ function Projects() {
 
     try {
       const response = await fetch(
-        `http://localhost:8080/api/projects/${encodeURIComponent(
-          email
-        )}`
+        `${API_BASE_URL}/api/projects/${encodeURIComponent(email)}`
       );
 
       if (!response.ok) {
@@ -125,7 +124,7 @@ function Projects() {
 
       if (editingId) {
         response = await fetch(
-          `http://localhost:8080/api/projects/${editingId}`,
+          `${API_BASE_URL}/api/projects/${editingId}`,
           {
             method: "PUT",
 
@@ -149,7 +148,7 @@ function Projects() {
 
       else {
         response = await fetch(
-          "http://localhost:8080/api/projects",
+        `${API_BASE_URL}/api/projects` ,
           {
             method: "POST",
 
@@ -276,7 +275,7 @@ function Projects() {
 
     try {
       const response = await fetch(
-        `http://localhost:8080/api/projects/${id}`,
+       `${API_BASE_URL}/api/projects/${id}` ,
         {
           method: "DELETE",
         }

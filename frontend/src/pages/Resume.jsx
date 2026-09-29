@@ -1,5 +1,7 @@
+
 import { useState } from "react";
 import { useNavigate } from "react-router-dom";
+import API_BASE_URL from "../api";
 import "../App.css";
 
 function Resume() {
@@ -55,14 +57,14 @@ function Resume() {
 
     try {
       const response = await fetch(
-        "http://localhost:8080/api/resume/upload",
+        `${API_BASE_URL}/api/resume/upload`,
         {
           method: "POST",
           body: formData,
         }
       );
 
-      const data = await response.json();
+      const data = await response.json().catch(() => ({}));
 
       if (!response.ok) {
         throw new Error(
@@ -76,7 +78,6 @@ function Resume() {
         data.message ||
           "Resume analyzed successfully!"
       );
-
     } catch (error) {
       console.error("Resume upload error:", error);
 
@@ -99,9 +100,7 @@ function Resume() {
       {/* HEADER */}
 
       <header className="resume-header">
-
         <div className="resume-brand">
-
           <div className="resume-brand-icon">
             🚀
           </div>
@@ -110,7 +109,6 @@ function Resume() {
             <h2>PlaceMate AI</h2>
             <span>Placement Preparation Platform</span>
           </div>
-
         </div>
 
         <button
@@ -119,7 +117,6 @@ function Resume() {
         >
           ← Dashboard
         </button>
-
       </header>
 
       {/* MAIN */}
@@ -129,7 +126,6 @@ function Resume() {
         {/* TITLE */}
 
         <section className="resume-title-section">
-
           <span className="resume-eyebrow">
             AI POWERED RESUME ANALYSIS
           </span>
@@ -142,13 +138,11 @@ function Resume() {
             Upload your resume and let PlaceMate AI
             analyze your skills for placement preparation.
           </p>
-
         </section>
 
         {/* UPLOAD CARD */}
 
         <section className="resume-upload-card">
-
           <div className="resume-upload-icon">
             📄
           </div>
@@ -168,7 +162,6 @@ function Resume() {
             className="resume-drop-area"
             onClick={handleChooseResume}
           >
-
             <div className="upload-cloud">
               ☁️
             </div>
@@ -205,7 +198,6 @@ function Resume() {
             >
               Choose PDF
             </button>
-
           </div>
 
           {/* MESSAGE */}
@@ -217,6 +209,7 @@ function Resume() {
                   ? "resume-success"
                   : "resume-error"
               }`}
+              role="status"
             >
               {result ? "✅" : "⚠️"} {message}
             </div>
@@ -233,16 +226,13 @@ function Resume() {
               ? "Analyzing Resume..."
               : "🚀 Upload & Analyze Resume"}
           </button>
-
         </section>
 
         {/* RESULT */}
 
         {result && (
           <section className="resume-result-card">
-
             <div className="resume-result-header">
-
               <div>
                 <span className="resume-eyebrow">
                   ANALYSIS COMPLETE
@@ -258,13 +248,11 @@ function Resume() {
                   {result.resume_score ?? 0}%
                 </span>
               </div>
-
             </div>
 
             {/* SCORE */}
 
             <div className="resume-score-section">
-
               <div className="resume-score-title">
                 <span>
                   Resume Score
@@ -282,22 +270,18 @@ function Resume() {
                   }}
                 />
               </div>
-
             </div>
 
             {/* DETECTED SKILLS */}
 
             {result.detected_skills &&
               result.detected_skills.length > 0 && (
-
                 <div className="resume-result-section">
-
                   <h3>
                     ✅ Detected Skills
                   </h3>
 
                   <div className="resume-skills-list">
-
                     {result.detected_skills.map(
                       (skill, index) => (
                         <span
@@ -308,25 +292,20 @@ function Resume() {
                         </span>
                       )
                     )}
-
                   </div>
-
                 </div>
               )}
 
             {/* MISSING SKILLS */}
 
             <div className="resume-result-section">
-
               <h3>
                 ⚠️ Skills to Improve
               </h3>
 
               {result.missing_skills &&
               result.missing_skills.length > 0 ? (
-
                 <div className="resume-missing-list">
-
                   {result.missing_skills.map(
                     (skill, index) => (
                       <span
@@ -337,17 +316,12 @@ function Resume() {
                       </span>
                     )
                   )}
-
                 </div>
-
               ) : (
-
                 <div className="resume-no-gaps">
                   🎉 No major skill gaps detected!
                 </div>
-
               )}
-
             </div>
 
             {/* DASHBOARD BUTTON */}
@@ -358,16 +332,13 @@ function Resume() {
             >
               View Updated Dashboard →
             </button>
-
           </section>
         )}
 
         {/* INFO CARDS */}
 
         <section className="resume-info-grid">
-
           <div className="resume-info-card">
-
             <div className="resume-info-icon">
               🔍
             </div>
@@ -381,11 +352,9 @@ function Resume() {
               identifies technical skills mentioned
               in your document.
             </p>
-
           </div>
 
           <div className="resume-info-card">
-
             <div className="resume-info-icon">
               📊
             </div>
@@ -399,11 +368,9 @@ function Resume() {
               placement-related skills detected
               in your resume.
             </p>
-
           </div>
 
           <div className="resume-info-card">
-
             <div className="resume-info-icon">
               🎯
             </div>
@@ -416,13 +383,9 @@ function Resume() {
               Identify skills that you can improve
               to strengthen your placement preparation.
             </p>
-
           </div>
-
         </section>
-
       </main>
-
     </div>
   );
 }
