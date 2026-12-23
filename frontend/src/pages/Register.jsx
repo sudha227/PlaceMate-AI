@@ -76,8 +76,8 @@ function Register() {
   };
 
   return (
-    <div className="auth-container">
-      <div className="auth-card">
+      <div className="auth-container register-container">
+      <div className="auth-card register-card">
         <h1>Create Account</h1>
         <p>Join PlaceMate AI and prepare for placements</p>
 

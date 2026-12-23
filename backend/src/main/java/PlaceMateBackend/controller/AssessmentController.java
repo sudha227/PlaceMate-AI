@@ -1,7 +1,11 @@
+
 package PlaceMateBackend.controller;
 
 import PlaceMateBackend.model.Assessment;
+import PlaceMateBackend.model.StudentSkill;
 import PlaceMateBackend.repository.AssessmentRepository;
+import PlaceMateBackend.repository.StudentSkillRepository;
+
 import org.springframework.web.bind.annotation.*;
 
 import java.util.HashMap;
@@ -13,35 +17,88 @@ import java.util.Map;
 public class AssessmentController {
 
     private final AssessmentRepository assessmentRepository;
+    private final StudentSkillRepository skillRepository;
 
-    public AssessmentController(AssessmentRepository assessmentRepository) {
+    public AssessmentController(
+            AssessmentRepository assessmentRepository,
+            StudentSkillRepository skillRepository) {
+
         this.assessmentRepository = assessmentRepository;
+        this.skillRepository = skillRepository;
     }
 
     @PostMapping
-    public Map<String, Object> saveAssessment(@RequestBody Assessment assessment) {
+    public Map<String, Object> saveAssessment(
+            @RequestBody Map<String, Object> request) {
 
         Map<String, Object> response = new HashMap<>();
 
+        String email = (String) request.get("email");
+        int score = ((Number) request.get("score")).intValue();
+
         Assessment existing =
-                assessmentRepository.findByEmail(assessment.getEmail()).orElse(null);
+                assessmentRepository.findByEmail(email).orElse(null);
 
         if (existing != null) {
-            existing.setScore(assessment.getScore());
+            existing.setScore(score);
             assessmentRepository.save(existing);
         } else {
+            Assessment assessment = new Assessment();
+            assessment.setEmail(email);
+            assessment.setScore(score);
             assessmentRepository.save(assessment);
         }
 
+        Map<String, Object> skillScores =
+                (Map<String, Object>) request.get("skillScores");
+
+        if (skillScores != null) {
+
+            StudentSkill studentSkill =
+                    skillRepository.findByEmail(email).orElse(null);
+
+            if (studentSkill == null) {
+                studentSkill = new StudentSkill();
+                studentSkill.setEmail(email);
+            }
+
+            if (skillScores.get("java") != null)
+                studentSkill.setJava(
+                    ((Number) skillScores.get("java")).intValue());
+
+            if (skillScores.get("python") != null)
+                studentSkill.setPython(
+                    ((Number) skillScores.get("python")).intValue());
+
+            if (skillScores.get("sqlSkill") != null)
+                studentSkill.setSqlSkill(
+                    ((Number) skillScores.get("sqlSkill")).intValue());
+
+            if (skillScores.get("dsa") != null)
+                studentSkill.setDsa(
+                    ((Number) skillScores.get("dsa")).intValue());
+
+            if (skillScores.get("htmlCss") != null)
+                studentSkill.setHtmlCss(
+                    ((Number) skillScores.get("htmlCss")).intValue());
+
+            if (skillScores.get("react") != null)
+                studentSkill.setReact(
+                    ((Number) skillScores.get("react")).intValue());
+
+            skillRepository.save(studentSkill);
+        }
+
         response.put("status", "success");
-        response.put("message", "Assessment score saved successfully.");
-        response.put("score", assessment.getScore());
+        response.put("message", "Assessment and skill scores saved successfully.");
+        response.put("score", score);
 
         return response;
     }
 
     @GetMapping("/{email}")
-    public Map<String, Object> getAssessment(@PathVariable String email) {
+    public Map<String, Object> getAssessment(
+            @PathVariable String email) {
 
         Map<String, Object> response = new HashMap<>();
 

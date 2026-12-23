@@ -4,7 +4,7 @@ import "../App.css";
 
 function Home() {
   return (
-    <div>
+    <div className="home-page">
 
       {/* Navigation */}
       <nav>
