@@ -8,7 +8,10 @@ import org.springframework.web.bind.annotation.*;
 
 @RestController
 @RequestMapping("/api/skills")
-@CrossOrigin(origins = "http://localhost:5173")
+@CrossOrigin(origins = {
+    "http://localhost:5173",
+    "https://place-mate-ai-wine.vercel.app"
+})
 public class StudentSkillController {
 
     private final StudentSkillRepository repository;

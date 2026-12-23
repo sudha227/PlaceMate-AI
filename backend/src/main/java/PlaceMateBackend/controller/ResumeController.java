@@ -12,7 +12,10 @@ import java.util.*;
 
 @RestController
 @RequestMapping("/api/resume")
-@CrossOrigin(origins = "http://localhost:5173")
+@CrossOrigin(origins = {
+    "http://localhost:5173",
+    "https://place-mate-ai-wine.vercel.app"
+})
 public class ResumeController {
 
     private final ResumeService resumeService;

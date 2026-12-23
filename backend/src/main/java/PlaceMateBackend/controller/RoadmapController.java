@@ -12,7 +12,10 @@ import java.util.Map;
 
 @RestController
 @RequestMapping("/api/roadmap")
-@CrossOrigin(origins = "http://localhost:5173")
+@CrossOrigin(origins = {
+    "http://localhost:5173",
+    "https://place-mate-ai-wine.vercel.app"
+})
 public class RoadmapController {
 
     private final StudentSkillRepository studentSkillRepository;

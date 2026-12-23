@@ -9,7 +9,10 @@ import java.util.List;
 
 @RestController
 @RequestMapping("/api/projects")
-@CrossOrigin(origins = "http://localhost:5173")
+@CrossOrigin(origins = {
+    "http://localhost:5173",
+    "https://place-mate-ai-wine.vercel.app"
+})
 public class ProjectController {
 
     private final ProjectRepository projectRepository;

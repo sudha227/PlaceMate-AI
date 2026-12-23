@@ -14,7 +14,8 @@ import org.springframework.web.bind.annotation.*;
 @CrossOrigin(
     origins = {
         "http://localhost:5173",
-        "https://place-mate-ai-git-main-sudha227.vercel.app"
+        "https://place-mate-ai-git-main-sudha227.vercel.app",
+        "https://place-mate-ai-wine.vercel.app"
     }
 )
 public class StudentController {
